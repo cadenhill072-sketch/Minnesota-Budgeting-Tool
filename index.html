@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minnesota Take-Home & Budget Planner</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#e9eee7; --paper:#fbfcf9; --ink:#16241d; --pine:#1d5c46; --pine-deep:#12402f;
+    --gold:#c0851f; --pos:#2f8f5b; --neg:#b14a32; --sage:#8aa897; --muted:#5d6b62; --hair:#d2dacb;
+    --needs:#1d5c46; --wants:#c0851f; --save:#3f7fb0;
+    --fed:#12402f; --state:#2f7a5c; --ss:#6ba585; --md:#acc8b6; --k401:#3f7fb0; --take:#c0851f;
+    --shadow:0 1px 0 rgba(22,36,29,.04), 0 12px 30px -18px rgba(18,64,47,.45);
+  }
+  *{box-sizing:border-box}
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:radial-gradient(120% 90% at 100% 0%, #f0f3ec 0%, var(--bg) 55%) fixed;
+    color:var(--ink); font-family:"Inter",system-ui,sans-serif; line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{ max-width:880px; margin:0 auto; padding:28px 18px 64px; }
+
+  header.top{ display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:22px; }
+  h1{ font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:clamp(28px,5.2vw,42px); line-height:1.02; letter-spacing:-.02em; margin:0 0 6px; max-width:14ch; }
+  h1 .swap{ color:var(--pine); }
+  .sub{ color:var(--muted); font-size:14.5px; max-width:46ch; }
+  .badge{ flex:none; font-family:"IBM Plex Mono",monospace; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--pine-deep); border:1px solid var(--hair); background:var(--paper); border-radius:999px; padding:7px 12px; white-space:nowrap; }
+
+  .card{ background:var(--paper); border:1px solid var(--hair); border-radius:18px; box-shadow:var(--shadow); padding:22px 22px 24px; margin-bottom:18px; opacity:0; transform:translateY(10px); animation:rise .5s ease forwards; }
+  .card:nth-of-type(1){animation-delay:.02s} .card:nth-of-type(2){animation-delay:.08s} .card:nth-of-type(3){animation-delay:.14s}
+  .card:nth-of-type(4){animation-delay:.20s} .card:nth-of-type(5){animation-delay:.26s} .card:nth-of-type(6){animation-delay:.32s}
+  @keyframes rise{to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){ .card{animation:none;opacity:1;transform:none} }
+
+  .eyebrow{ font-family:"IBM Plex Mono",monospace; font-size:11px; font-weight:600; letter-spacing:.13em; text-transform:uppercase; color:var(--pine); display:flex; align-items:center; gap:9px; margin-bottom:16px; }
+  .eyebrow::before{ content:""; width:18px; height:2px; background:var(--gold); border-radius:2px; }
+
+  .grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  @media (max-width:560px){ .grid{ grid-template-columns:1fr; } }
+  label.field{ display:block; }
+  label.field > span{ display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:6px; letter-spacing:.01em; }
+  .inputbox{ position:relative; }
+  .inputbox .pre{ position:absolute; left:13px; top:50%; transform:translateY(-50%); font-family:"IBM Plex Mono",monospace; color:var(--sage); font-size:15px; pointer-events:none; }
+  input[type="number"], select{ width:100%; font-family:"IBM Plex Mono",monospace; font-size:16px; font-weight:500; color:var(--ink); background:#fff; border:1.5px solid var(--hair); border-radius:11px; padding:11px 12px 11px 26px; -moz-appearance:textfield; transition:border-color .15s, box-shadow .15s; }
+  select{ padding-left:12px; font-family:"Inter",sans-serif; cursor:pointer; }
+  input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  input:focus, select:focus{ outline:none; border-color:var(--pine); box-shadow:0 0 0 3px rgba(29,92,70,.14); }
+  .hint{ font-size:11.5px; color:var(--sage); margin-top:5px; font-family:"IBM Plex Mono",monospace;}
+
+  .flowtop{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:6px; flex-wrap:wrap;}
+  .flowtop .lbl{ font-size:13px; color:var(--muted); font-weight:500;}
+  .flowtop .amt{ font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:15px;}
+  .bar{ display:flex; width:100%; height:42px; border-radius:10px; overflow:hidden; border:1px solid var(--hair); background:#fff; margin:8px 0 4px;}
+  .seg{ height:100%; display:flex; align-items:center; justify-content:center; min-width:0; transition:flex-basis .4s ease;}
+  .seg span{ font-family:"IBM Plex Mono",monospace; font-size:10.5px; font-weight:600; color:#fff; white-space:nowrap; padding:0 4px; opacity:.95;}
+  .legend{ display:flex; flex-wrap:wrap; gap:10px 16px; margin-top:12px;}
+  .legend .item{ display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--muted);}
+  .legend .dot{ width:11px; height:11px; border-radius:3px; flex:none;}
+  .legend b{ font-family:"IBM Plex Mono",monospace; color:var(--ink); font-weight:600;}
+
+  .takehome{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin-top:22px; padding-top:20px; border-top:1px dashed var(--hair);}
+  .bignum .k{ font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.02em; margin-bottom:2px;}
+  .bignum .v{ font-family:"Bricolage Grotesque",sans-serif; font-weight:800; letter-spacing:-.02em; font-size:clamp(34px,7vw,52px); line-height:1; color:var(--pine-deep);}
+  .bignum .v small{ font-size:.42em; color:var(--muted); font-weight:600; letter-spacing:0; margin-left:4px;}
+  .bonus{ background:#fbf3e0; border:1px solid #ecd9ad; border-radius:13px; padding:13px 15px; min-width:210px;}
+  .bonus .k{ font-size:11.5px; color:#8a6512; font-weight:600; text-transform:uppercase; letter-spacing:.06em;}
+  .bonus .v{ font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:24px; color:var(--gold); margin-top:2px;}
+  .bonus .note{ font-size:11px; color:#8a6512; margin-top:3px;}
+
+  .netnote{ font-size:13px; color:var(--muted); margin-bottom:14px;}
+  .netnote b{ font-family:"IBM Plex Mono",monospace; color:var(--pine-deep);}
+  .rowhead, .erow{ display:grid; grid-template-columns:1fr 116px 118px 30px; gap:9px; align-items:center;}
+  .rowhead{ font-size:11px; color:var(--sage); text-transform:uppercase; letter-spacing:.06em; font-weight:600; padding:0 2px 8px;}
+  .rowhead .r{ text-align:right; padding-right:14px;}
+  .erow{ margin-bottom:8px; }
+  .erow input[type="text"]{ width:100%; font-family:"Inter",sans-serif; font-size:14.5px; color:var(--ink); background:#fff; border:1.5px solid var(--hair); border-radius:10px; padding:10px 12px; transition:border-color .15s, box-shadow .15s;}
+  .erow input[type="text"]:focus{ outline:none; border-color:var(--pine); box-shadow:0 0 0 3px rgba(29,92,70,.12);}
+  .erow .inputbox input[type="number"]{ font-size:14.5px; padding:10px 10px 10px 24px; text-align:right;}
+  .erow .inputbox .pre{ left:11px; font-size:14px;}
+  .erow select{ font-size:13px; padding:10px 8px;}
+  .erow .mine{ border-color:var(--gold)!important; box-shadow:0 0 0 3px rgba(192,133,31,.12);}
+  .tag{ font-size:9px; font-family:"IBM Plex Mono",monospace; color:var(--gold); font-weight:600; letter-spacing:.05em;}
+  .del{ appearance:none; border:none; background:none; cursor:pointer; color:var(--sage); font-size:20px; line-height:1; width:30px; height:30px; border-radius:8px; transition:.15s;}
+  .del:hover{ color:var(--neg); background:#f6e7e2;}
+  .del:focus-visible{ outline:2px solid var(--pine); outline-offset:1px;}
+  @media (max-width:560px){
+    .rowhead{ display:none; }
+    .erow{ grid-template-columns:1fr 30px; grid-auto-rows:auto; gap:7px 9px; padding-bottom:10px; border-bottom:1px solid var(--hair); margin-bottom:10px;}
+    .erow input[type="text"]{ grid-column:1;} .erow .del{ grid-column:2; grid-row:1; justify-self:end;}
+    .erow .inputbox{ grid-column:1;} .erow select{ grid-column:1;}
+  }
+  .addbtn{ margin-top:6px; appearance:none; cursor:pointer; font-family:"Inter",sans-serif; font-size:13.5px; font-weight:600; color:var(--pine); background:#eef4ef; border:1.5px dashed var(--sage); border-radius:11px; padding:11px 16px; width:100%; transition:.15s;}
+  .addbtn:hover{ background:#e4eee7; border-color:var(--pine);}
+  .addbtn:focus-visible{ outline:2px solid var(--pine); outline-offset:2px;}
+
+  .tiles{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px;}
+  .tiles.four{ grid-template-columns:repeat(4,1fr);}
+  @media (max-width:680px){ .tiles.four{ grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .tiles{ grid-template-columns:1fr;} }
+  .tile{ border:1px solid var(--hair); border-radius:13px; padding:14px 15px; background:#fff;}
+  .tile .k{ font-size:11.5px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.05em;}
+  .tile .v{ font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:23px; margin-top:3px;}
+  .tile.left{ background:#eef6f0; border-color:#bfe0cb;}
+  .tile.left.over{ background:#f8e9e4; border-color:#e6c2b6;}
+  .tile.left .v{ color:var(--pos);} .tile.left.over .v{ color:var(--neg);}
+  .tile.hl{ background:#fbf3e0; border-color:#ecd9ad;} .tile.hl .k{ color:#8a6512;} .tile.hl .v{ color:var(--gold);}
+  .verdict{ font-size:13px; margin:-4px 0 20px; padding:11px 14px; border-radius:11px; background:#eef4ef; color:var(--pine-deep);}
+  .verdict.over{ background:#f8e9e4; color:#8a3320;}
+  .verdict b{ font-family:"IBM Plex Mono",monospace;}
+  .yearnote{ font-size:13px; color:var(--muted); padding:11px 14px; border-radius:11px; background:#eef4ef;}
+  .yearnote b{ font-family:"IBM Plex Mono",monospace; color:var(--pine-deep);}
+
+  .split h4{ font-size:12px; color:var(--muted); font-weight:600; margin:6px 0 9px; letter-spacing:.02em;}
+  .rule{ display:grid; grid-template-columns:90px 1fr; gap:12px; align-items:center; margin-top:10px; font-size:12.5px;}
+  .rule .name{ font-weight:600; color:var(--ink);}
+  .rule .name small{ display:block; color:var(--muted); font-weight:400; font-size:11px;}
+  .track{ position:relative; height:24px; background:#eef1ec; border-radius:7px; overflow:hidden;}
+  .track .fill{ position:absolute; inset:0 auto 0 0; border-radius:7px; transition:width .4s ease; display:flex; align-items:center;}
+  .track .fill span{ font-family:"IBM Plex Mono",monospace; font-size:10.5px; color:#fff; font-weight:600; padding-left:8px; white-space:nowrap;}
+  .track .target{ position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); opacity:.55;}
+  .ruletail{ font-size:11.5px; color:var(--muted); margin-top:12px; font-family:"IBM Plex Mono",monospace;}
+
+  .subhead{ font-size:12px; font-weight:600; color:var(--muted); margin:20px 0 11px; letter-spacing:.02em;}
+  .trackres{ display:flex; flex-wrap:wrap; gap:20px; align-items:flex-end; justify-content:space-between; margin-top:22px; padding-top:20px; border-top:1px dashed var(--hair);}
+  .cov{ flex:1 1 300px; min-width:240px;}
+  .cov .lab{ display:flex; justify-content:space-between; gap:10px; font-size:12.5px; color:var(--muted); margin-bottom:7px;}
+  .cov .lab b{ font-family:"IBM Plex Mono",monospace; color:var(--ink); font-weight:600;}
+  .covbar{ position:relative; height:26px; background:#eef1ec; border-radius:8px; overflow:hidden;}
+  .covbar .cf{ position:absolute; inset:0 auto 0 0; border-radius:8px; transition:width .4s ease, background .3s;}
+  .covbar .ct{ position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); opacity:.55;}
+  .covnote{ font-size:11.5px; color:var(--sage); margin-top:7px; font-family:"IBM Plex Mono",monospace;}
+  .saverow{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:22px;}
+  .savebtn{ appearance:none; cursor:pointer; font-family:"Inter",sans-serif; font-size:14px; font-weight:600; color:#fff; background:var(--pine); border:none; border-radius:11px; padding:12px 18px; transition:.15s;}
+  .savebtn:hover{ background:var(--pine-deep);}
+  .savebtn:focus-visible{ outline:2px solid var(--gold); outline-offset:2px;}
+  .status{ font-size:11.5px; color:var(--sage); font-family:"IBM Plex Mono",monospace;}
+  .snaps{ margin-top:16px; display:flex; flex-direction:column; gap:8px;}
+  .snap{ display:grid; grid-template-columns:1fr auto auto; gap:14px; align-items:center; padding:10px 14px; background:#fff; border:1px solid var(--hair); border-radius:10px; font-size:13px;}
+  .snap .date{ color:var(--muted); font-weight:600;}
+  .snap .m{ font-family:"IBM Plex Mono",monospace; font-weight:600; text-align:right;}
+  .snap .m small{ display:block; color:var(--sage); font-weight:400; font-size:10px; letter-spacing:.03em; text-transform:uppercase;}
+  .empty{ font-size:12.5px; color:var(--sage); padding:6px 2px;}
+  .clear{ background:none; border:none; color:var(--sage); font-size:12px; cursor:pointer; text-decoration:underline; font-family:"Inter",sans-serif; padding:6px 0; margin-top:6px;}
+  .clear:hover{ color:var(--neg);}
+
+  footer.fine{ font-size:11.5px; color:var(--sage); line-height:1.6; margin-top:8px; padding:0 4px;}
+  footer.fine b{ color:var(--muted); font-weight:600;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>Your <span class="swap">$72k</span> in Minnesota, mapped to the month.</h1>
+      <p class="sub">Gross salary is the headline. This turns it into the number that actually lands in your account, then helps you spend it on purpose, see the full year, and track where you stand. Everything is editable.</p>
+    </div>
+    <div class="badge">MN · 2026 tax year</div>
+  </header>
+
+  <!-- INPUTS -->
+  <section class="card">
+    <div class="eyebrow">Your numbers</div>
+    <div class="grid">
+      <label class="field"><span>Annual salary (gross)</span>
+        <div class="inputbox"><i class="pre">$</i><input id="salary" type="number" value="72000" min="0" step="500"></div></label>
+      <label class="field"><span>Filing status</span>
+        <select id="status">
+          <option value="single" selected>Single</option>
+          <option value="hoh">Head of household</option>
+          <option value="mfj">Married — filing jointly</option>
+          <option value="mfs">Married — filing separately</option>
+        </select></label>
+      <label class="field"><span>401(k) contribution</span>
+        <div class="inputbox"><i class="pre" style="left:auto;right:13px;color:var(--sage)">%</i>
+          <input id="k401" type="number" value="0" min="0" max="60" step="1" style="padding-left:12px;padding-right:26px"></div>
+        <div class="hint">pre-tax — lowers your taxes, builds savings</div></label>
+      <label class="field"><span>Signing bonus (one-time)</span>
+        <div class="inputbox"><i class="pre">$</i><input id="bonus" type="number" value="7000" min="0" step="500"></div></label>
+    </div>
+  </section>
+
+  <!-- WATERFALL -->
+  <section class="card">
+    <div class="eyebrow">Where each paycheck goes</div>
+    <div class="flowtop"><span class="lbl">Gross per month</span><span class="amt" id="grossMo">$6,000</span></div>
+    <div class="bar" id="payBar" role="img" aria-label="Breakdown of monthly gross pay into taxes, deductions, and take-home pay"></div>
+    <div class="legend" id="payLegend"></div>
+    <div class="takehome">
+      <div class="bignum"><div class="k">Take-home pay</div><div class="v" id="netMo">$4,676<small>/mo</small></div></div>
+      <div class="bonus"><div class="k">Signing bonus, after tax</div><div class="v" id="bonusNet">~$4,449</div>
+        <div class="note">Bonuses are taxed too — plan around the net, not the $7,000.</div></div>
+    </div>
+  </section>
+
+  <!-- BUDGET -->
+  <section class="card">
+    <div class="eyebrow">Your monthly budget</div>
+    <p class="netnote">You have <b id="netNote">$4,676</b> in take-home to assign. The <span style="color:var(--gold);font-weight:600">gold</span> row is your car payment. Adjust any number, change the bucket, add your own lines.</p>
+    <div class="rowhead"><div>Expense</div><div class="r">Per month</div><div>Bucket</div><div></div></div>
+    <div id="rows"></div>
+    <button class="addbtn" id="addRow">+ Add an expense</button>
+  </section>
+
+  <!-- BOTTOM LINE -->
+  <section class="card">
+    <div class="eyebrow">The bottom line (monthly)</div>
+    <div class="tiles">
+      <div class="tile"><div class="k">Take-home / mo</div><div class="v" id="tNet">$4,676</div></div>
+      <div class="tile"><div class="k">Assigned / mo</div><div class="v" id="tSpent">$3,340</div></div>
+      <div class="tile left" id="tLeftWrap"><div class="k">Left over / mo</div><div class="v" id="tLeft">$1,336</div></div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+    <div class="split">
+      <h4>Against the 50 / 30 / 20 guideline <span style="color:var(--sage);font-weight:400">— the black tick is the target, the bar is you</span></h4>
+      <div class="rule"><div class="name">Needs <small>50%</small></div>
+        <div class="track"><div class="fill" id="fNeeds" style="background:var(--needs)"><span id="sNeeds"></span></div><div class="target" id="tgNeeds"></div></div></div>
+      <div class="rule"><div class="name">Wants <small>30%</small></div>
+        <div class="track"><div class="fill" id="fWants" style="background:var(--wants)"><span id="sWants"></span></div><div class="target" id="tgWants"></div></div></div>
+      <div class="rule"><div class="name">Savings <small>20%</small></div>
+        <div class="track"><div class="fill" id="fSave" style="background:var(--save)"><span id="sSave"></span></div><div class="target" id="tgSave"></div></div></div>
+      <div class="ruletail" id="ruleTail"></div>
+    </div>
+  </section>
+
+  <!-- ANNUAL -->
+  <section class="card">
+    <div class="eyebrow">The year at a glance</div>
+    <div class="tiles four">
+      <div class="tile"><div class="k">Take-home / yr</div><div class="v" id="yTake">$56,109</div></div>
+      <div class="tile"><div class="k">Taxes & FICA / yr</div><div class="v" id="yTax" style="color:var(--neg)">$15,891</div></div>
+      <div class="tile"><div class="k">Saved / yr (this plan)</div><div class="v" id="ySave" style="color:var(--pos)">$16,032</div></div>
+      <div class="tile hl"><div class="k">Year-one cash + bonus</div><div class="v" id="yOne">$60,558</div></div>
+    </div>
+    <div class="yearnote" id="yearNote"></div>
+  </section>
+
+  <!-- TRACK CURRENT STATUS -->
+  <section class="card">
+    <div class="eyebrow">Where you stand today</div>
+    <p class="netnote">Snapshot your real balances. This figures your net worth and how many months of essentials your emergency fund covers — then save it so you can watch the trend.</p>
+
+    <div class="subhead">What you have</div>
+    <div class="grid">
+      <label class="field"><span>Cash &amp; checking</span><div class="inputbox"><i class="pre">$</i><input id="cash" type="number" value="0" min="0" step="100"></div></label>
+      <label class="field"><span>Savings &amp; investments</span><div class="inputbox"><i class="pre">$</i><input id="invest" type="number" value="0" min="0" step="100"></div></label>
+      <label class="field"><span>Emergency fund</span><div class="inputbox"><i class="pre">$</i><input id="emerg" type="number" value="0" min="0" step="100"></div>
+        <div class="hint">money set aside for the unexpected</div></label>
+    </div>
+
+    <div class="subhead">What you owe</div>
+    <div class="grid">
+      <label class="field"><span>Car loan balance</span><div class="inputbox"><i class="pre">$</i><input id="dCar" type="number" value="0" min="0" step="100"></div></label>
+      <label class="field"><span>Credit cards</span><div class="inputbox"><i class="pre">$</i><input id="dCc" type="number" value="0" min="0" step="100"></div></label>
+      <label class="field"><span>Student loans</span><div class="inputbox"><i class="pre">$</i><input id="dStu" type="number" value="0" min="0" step="100"></div></label>
+      <label class="field"><span>Other debt</span><div class="inputbox"><i class="pre">$</i><input id="dOth" type="number" value="0" min="0" step="100"></div></label>
+    </div>
+
+    <div class="trackres">
+      <div class="bignum"><div class="k">Net worth today</div><div class="v" id="nwVal">$0</div>
+        <div class="hint" id="nwBreak">assets $0 − debts $0</div></div>
+      <div class="cov">
+        <div class="lab"><span>Emergency fund covers</span><b id="covMonths">0.0 months</b></div>
+        <div class="covbar"><div class="cf" id="covFill" style="width:0%;background:var(--neg)"></div><div class="ct" id="covTick" style="left:50%"></div></div>
+        <div class="covnote" id="covNote">Target: 3 months of essentials (tick). 3–6 is the usual goal.</div>
+      </div>
+    </div>
+
+    <div class="saverow">
+      <button class="savebtn" id="saveSnap">Save today's snapshot</button>
+      <span class="status" id="saveStatus"></span>
+    </div>
+    <div class="snaps" id="snaps"></div>
+    <button class="clear" id="clearSnaps" style="display:none">Clear saved snapshots</button>
+  </section>
+
+  <footer class="fine">
+    <b>How the math works:</b> Take-home applies 2026 federal brackets and the $16,100 single standard deduction (or your status), the 2026 Minnesota brackets (5.35%–9.85%) with the MN standard deduction, plus Social Security (6.2% up to $184,500) and Medicare (1.45%). 401(k) % comes out pre-tax. The signing-bonus net uses your marginal rates; your employer may withhold more up front, with the difference settling at filing. "Saved / yr" assumes you bank your Savings bucket plus whatever's left over, plus any 401(k).<br>
+    These are estimates for planning, not tax or financial advice — they leave out pre-tax health premiums, HSA, credits, local quirks, and your specific W-4. For a filing-accurate figure, check a paycheck calculator or a tax professional.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---- 2026 tax data ----
+  var FED = {
+    single:[[0,.10],[12400,.12],[50400,.22],[105700,.24],[201775,.32],[256225,.35],[640600,.37]],
+    mfj:[[0,.10],[24800,.12],[100800,.22],[211400,.24],[403550,.32],[512450,.35],[768700,.37]],
+    hoh:[[0,.10],[17700,.12],[67450,.22],[105700,.24],[201775,.32],[256225,.35],[640600,.37]],
+    mfs:[[0,.10],[12400,.12],[50400,.22],[105700,.24],[201775,.32],[256225,.35],[384350,.37]]
+  };
+  var MN = {
+    single:[[0,.0535],[33310,.068],[109430,.0785],[203150,.0985]],
+    mfj:[[0,.0535],[48700,.068],[193480,.0785],[337930,.0985]],
+    hoh:[[0,.0535],[41010,.068],[164800,.0785],[270060,.0985]],
+    mfs:[[0,.0535],[24350,.068],[96740,.0785],[168965,.0985]]
+  };
+  var FED_STD={single:16100,mfj:32200,hoh:24150,mfs:16100};
+  var MN_STD ={single:15300,mfj:30600,hoh:23000,mfs:15300};
+  var SS_RATE=.062, SS_CAP=184500, MED_RATE=.0145;
+
+  function bracketTax(t,tab){ if(t<=0)return 0; var x=0;
+    for(var i=0;i<tab.length;i++){ var s=tab[i][0],r=tab[i][1],n=(i+1<tab.length)?tab[i+1][0]:Infinity;
+      if(t>s) x+=(Math.min(t,n)-s)*r; else break; } return x; }
+  function marginalRate(t,tab){ var r=tab[0][1]; for(var i=0;i<tab.length;i++){ if(t>tab[i][0]) r=tab[i][1]; } return r; }
+  function money(n){ return '$'+Math.round(n).toLocaleString('en-US'); }
+  function num(id){ return Math.max(0, +document.getElementById(id).value || 0); }
+  function el(id){ return document.getElementById(id); }
+
+  // ---- default budget ----
+  var DEFAULTS=[
+    {name:'Rent / housing',amt:1300,cat:'needs'},
+    {name:'Car payment',amt:500,cat:'needs',mine:true},
+    {name:'Car insurance',amt:140,cat:'needs'},
+    {name:'Gas & transit',amt:150,cat:'needs'},
+    {name:'Groceries',amt:400,cat:'needs'},
+    {name:'Utilities',amt:150,cat:'needs'},
+    {name:'Phone',amt:60,cat:'needs'},
+    {name:'Internet',amt:50,cat:'needs'},
+    {name:'Health insurance',amt:200,cat:'needs'},
+    {name:'Dining out',amt:200,cat:'wants'},
+    {name:'Subscriptions',amt:40,cat:'wants'},
+    {name:'Fun & personal',amt:150,cat:'wants'},
+    {name:'Savings transfer',amt:0,cat:'savings'}
+  ];
+  var rowsEl=el('rows');
+  function makeRow(d){
+    var row=document.createElement('div'); row.className='erow';
+    row.innerHTML=
+      '<div><input type="text" class="nm" value="'+d.name.replace(/"/g,'&quot;')+'">'+(d.mine?'<div class="tag">YOUR CAR PAYMENT</div>':'')+'</div>'+
+      '<div class="inputbox"><i class="pre">$</i><input type="number" class="am'+(d.mine?' mine':'')+'" value="'+d.amt+'" min="0" step="10"></div>'+
+      '<select class="ct"><option value="needs"'+(d.cat==='needs'?' selected':'')+'>Need</option>'+
+      '<option value="wants"'+(d.cat==='wants'?' selected':'')+'>Want</option>'+
+      '<option value="savings"'+(d.cat==='savings'?' selected':'')+'>Savings</option></select>'+
+      '<button class="del" title="Remove" aria-label="Remove expense">&times;</button>';
+    row.querySelector('.del').addEventListener('click',function(){ row.remove(); recalc(); });
+    row.querySelector('.am').addEventListener('input',recalc);
+    row.querySelector('.ct').addEventListener('change',recalc);
+    rowsEl.appendChild(row);
+  }
+  DEFAULTS.forEach(makeRow);
+  el('addRow').addEventListener('click',function(){ makeRow({name:'',amt:0,cat:'wants'});
+    var n=rowsEl.querySelectorAll('.nm'); n[n.length-1].focus(); recalc(); });
+  ['salary','status','k401','bonus'].forEach(function(id){
+    el(id).addEventListener('input',recalc); el(id).addEventListener('change',recalc); });
+
+  var LEG=[
+    {key:'fed',label:'Federal tax',color:'var(--fed)'},
+    {key:'state',label:'MN state tax',color:'var(--state)'},
+    {key:'ss',label:'Social Security',color:'var(--ss)'},
+    {key:'md',label:'Medicare',color:'var(--md)'},
+    {key:'k401',label:'401(k)',color:'var(--k401)'},
+    {key:'take',label:'Take-home',color:'var(--take)'}
+  ];
+
+  var monthlyNeeds=0; // shared with tracker
+
+  function recalc(){
+    var salary=num('salary'), status=el('status').value;
+    var kPct=Math.min(60,Math.max(0,+el('k401').value||0))/100;
+    var bonus=num('bonus');
+
+    var k401=salary*kPct;
+    var fedTaxable=Math.max(0,salary-k401-FED_STD[status]);
+    var mnTaxable =Math.max(0,salary-k401-MN_STD[status]);
+    var fedTax=bracketTax(fedTaxable,FED[status]);
+    var mnTax =bracketTax(mnTaxable,MN[status]);
+    var ss=Math.min(salary,SS_CAP)*SS_RATE, med=salary*MED_RATE;
+    var taxFica=fedTax+mnTax+ss+med;
+    var net=salary-k401-taxFica;
+    var grossMo=salary/12, netMo=net/12;
+
+    var bFed=marginalRate(fedTaxable+(bonus>0?1:0),FED[status]);
+    var bMn =marginalRate(mnTaxable+(bonus>0?1:0),MN[status]);
+    var bonusNet=bonus*(1-bFed-bMn-SS_RATE-MED_RATE);
+
+    el('grossMo').textContent=money(grossMo);
+    el('netMo').innerHTML=money(netMo)+'<small>/mo</small>';
+    el('bonusNet').textContent='~'+money(bonusNet);
+    el('netNote').textContent=money(netMo);
+    el('tNet').textContent=money(netMo);
+
+    // waterfall
+    var parts={fed:fedTax/12,state:mnTax/12,ss:ss/12,md:med/12,k401:k401/12,take:netMo};
+    var bar=el('payBar'); bar.innerHTML=''; var leg=el('payLegend'); leg.innerHTML='';
+    LEG.forEach(function(it){ var val=parts[it.key], pct=grossMo>0?val/grossMo*100:0;
+      if(val>0.5){ var s=document.createElement('div'); s.className='seg'; s.style.flex='0 0 '+pct+'%'; s.style.background=it.color;
+        if(pct>9) s.innerHTML='<span>'+Math.round(pct)+'%</span>'; bar.appendChild(s); }
+      var li=document.createElement('div'); li.className='item';
+      li.innerHTML='<span class="dot" style="background:'+it.color+'"></span>'+it.label+' <b>'+money(val)+'</b>'; leg.appendChild(li);
+    });
+
+    // budget
+    var buckets={needs:0,wants:0,savings:0}, spent=0;
+    rowsEl.querySelectorAll('.erow').forEach(function(r){
+      var a=Math.max(0,+r.querySelector('.am').value||0), c=r.querySelector('.ct').value;
+      buckets[c]+=a; spent+=a; });
+    var leftover=netMo-spent;
+    monthlyNeeds=buckets.needs;
+
+    el('tSpent').textContent=money(spent);
+    el('tLeft').textContent=money(leftover);
+    el('tLeftWrap').classList.toggle('over',leftover<0);
+
+    var v=el('verdict');
+    if(leftover<-1){ v.className='verdict over'; v.innerHTML='You\'re over by <b>'+money(-leftover)+'/mo</b>. Trim a few lines, or move something out of Wants, until this clears.'; }
+    else if(leftover<netMo*0.03){ v.className='verdict'; v.innerHTML='Just about even — only <b>'+money(leftover)+'/mo</b> unassigned. A thin cushion; worth finding a little more room.'; }
+    else { v.className='verdict'; v.innerHTML='You have <b>'+money(leftover)+'/mo</b> unassigned. Send it to savings or debt and it counts toward your 20%.'; }
+
+    // 50/30/20
+    var saveActual=buckets.savings+Math.max(0,leftover);
+    var actual={needs:buckets.needs,wants:buckets.wants,savings:saveActual};
+    var tgt={needs:50,wants:30,savings:20}, ref=netMo>0?netMo:1;
+    [['needs','fNeeds','sNeeds','tgNeeds'],['wants','fWants','sWants','tgWants'],['savings','fSave','sSave','tgSave']].forEach(function(x){
+      var key=x[0], pct=actual[key]/ref*100;
+      el(x[1]).style.width=Math.min(100,Math.max(0,pct))+'%';
+      el(x[2]).textContent=(pct>14?money(actual[key]):''); el(x[3]).style.left=tgt[key]+'%'; });
+    el('ruleTail').textContent='You: '+Math.round(actual.needs/ref*100)+'% needs · '+Math.round(actual.wants/ref*100)+'% wants · '+Math.round(actual.savings/ref*100)+'% savings   (target 50 / 30 / 20)';
+
+    // ---- annual ----
+    var annTake=netMo*12;
+    var annSaved=(buckets.savings+Math.max(0,leftover))*12+k401;
+    var afterTaxIncome=salary-taxFica; // = net + k401
+    var savingsRate=afterTaxIncome>0?annSaved/afterTaxIncome*100:0;
+    el('yTake').textContent=money(annTake);
+    el('yTax').textContent=money(taxFica);
+    el('ySave').textContent=money(annSaved);
+    el('yOne').textContent=money(annTake+bonusNet);
+    el('yearNote').innerHTML='Of your <b>'+money(salary)+'</b> salary, about <b>'+money(taxFica)+'</b> goes to taxes and FICA, leaving <b>'+money(annTake)+'</b> in hand. Follow this plan and you bank roughly <b>'+money(annSaved)+'</b> a year — a <b>'+Math.round(savingsRate)+'%</b> savings rate. Your one-time bonus adds <b>'+money(bonusNet)+'</b> on top in year one.';
+
+    refreshTracker();
+  }
+
+  // ---- tracker ----
+  function refreshTracker(){
+    var assets=num('cash')+num('invest')+num('emerg');
+    var debts=num('dCar')+num('dCc')+num('dStu')+num('dOth');
+    var nw=assets-debts;
+    var nwEl=el('nwVal'); nwEl.textContent=money(nw); nwEl.style.color=nw<0?'var(--neg)':'var(--pine-deep)';
+    el('nwBreak').textContent='assets '+money(assets)+' − debts '+money(debts);
+
+    var emerg=num('emerg');
+    var months=monthlyNeeds>0?emerg/monthlyNeeds:0;
+    el('covMonths').textContent=months.toFixed(1)+' months';
+    var fill=el('covFill');
+    fill.style.width=Math.min(100,months/6*100)+'%'; // bar full at 6 months
+    el('covTick').style.left=(3/6*100)+'%';           // target tick at 3 months
+    var col=months>=3?'var(--pos)':(months>=1?'var(--gold)':'var(--neg)');
+    fill.style.background=col;
+    el('covNote').textContent=monthlyNeeds>0
+      ? 'At '+money(monthlyNeeds)+'/mo in essentials, 3 months = '+money(monthlyNeeds*3)+' · 6 months = '+money(monthlyNeeds*6)+'.'
+      : 'Add some essentials above to size your emergency-fund goal.';
+  }
+  ['cash','invest','emerg','dCar','dCc','dStu','dOth'].forEach(function(id){
+    el(id).addEventListener('input',function(){ refreshTracker(); saveBalances(); }); });
+
+  // ---- persistence (graceful: persists if supported, else session-only) ----
+  var storageOK=!!(window.storage&&window.storage.get&&window.storage.set);
+  var snapshots=[]; var balTimer;
+
+  function saveBalances(){
+    if(!storageOK) return;
+    clearTimeout(balTimer);
+    balTimer=setTimeout(function(){
+      var d={}; ['cash','invest','emerg','dCar','dCc','dStu','dOth'].forEach(function(k){ d[k]=num(k); });
+      try{ window.storage.set('mnbudget:balances',JSON.stringify(d),false); }catch(e){}
+    },500);
+  }
+  function persistSnaps(){ if(!storageOK) return; try{ window.storage.set('mnbudget:snapshots',JSON.stringify(snapshots.slice(0,24)),false); }catch(e){} }
+
+  function todayStr(){ return new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+
+  function renderSnaps(){
+    var box=el('snaps'); box.innerHTML='';
+    if(!snapshots.length){ box.innerHTML='<div class="empty">No snapshots yet — save one to start tracking.</div>'; el('clearSnaps').style.display='none'; return; }
+    el('clearSnaps').style.display='inline';
+    snapshots.slice(0,6).forEach(function(s){
+      var d=document.createElement('div'); d.className='snap';
+      d.innerHTML='<span class="date">'+s.date+'</span>'+
+        '<span class="m">'+money(s.nw)+'<small>net worth</small></span>'+
+        '<span class="m">'+money(s.sav)+'<small>savings</small></span>';
+      box.appendChild(d);
+    });
+  }
+  el('saveSnap').addEventListener('click',function(){
+    var assets=num('cash')+num('invest')+num('emerg'), debts=num('dCar')+num('dCc')+num('dStu')+num('dOth');
+    snapshots.unshift({date:todayStr(), nw:assets-debts, sav:num('invest')+num('emerg'), em:num('emerg')});
+    persistSnaps(); renderSnaps();
+    var st=el('saveStatus'); st.textContent='Saved '+todayStr()+'.'; setTimeout(function(){ setStatusBase(); },2200);
+  });
+  el('clearSnaps').addEventListener('click',function(){
+    snapshots=[]; persistSnaps(); renderSnaps();
+  });
+  function setStatusBase(){
+    el('saveStatus').textContent = storageOK ? 'Saved on this device — here next time.' : 'Kept for this session only.';
+  }
+
+  function loadPersisted(){
+    if(!storageOK){ return; }
+    try{ var b=window.storage.get('mnbudget:balances',false);
+      if(b&&typeof b.then==='function'){ b.then(function(r){ applyBalances(r); }).catch(function(){}); }
+      else applyBalances(b);
+    }catch(e){}
+    try{ var s=window.storage.get('mnbudget:snapshots',false);
+      if(s&&typeof s.then==='function'){ s.then(function(r){ applySnaps(r); }).catch(function(){}); }
+      else applySnaps(s);
+    }catch(e){}
+  }
+  function applyBalances(r){ try{ if(r&&r.value){ var d=JSON.parse(r.value);
+    ['cash','invest','emerg','dCar','dCc','dStu','dOth'].forEach(function(k){ if(d[k]!=null) el(k).value=d[k]; });
+    refreshTracker(); } }catch(e){} }
+  function applySnaps(r){ try{ if(r&&r.value){ snapshots=JSON.parse(r.value)||[]; renderSnaps(); } }catch(e){} }
+
+  // ---- init ----
+  recalc();
+  setStatusBase();
+  renderSnaps();
+  loadPersisted();
+})();
+</script>
+</body>
+</html>
